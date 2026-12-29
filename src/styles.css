@@ -45,10 +45,12 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   body {
     min-height: 100vh;
+    overflow-x: clip;
     background-color: var(--color-canvas);
     background-image:
       radial-gradient(ellipse 1000px 540px at 12% -6%, rgba(255, 252, 245, 0.88), transparent 70%),
@@ -119,4 +121,12 @@
 .calm-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(28, 40, 33, 0.16) transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

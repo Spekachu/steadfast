@@ -4,22 +4,16 @@ import { FearParkingLotComponent } from './components/fear-parking-lot.component
 import { MentorGlanceComponent } from './components/mentor-glance.component';
 import { NewGoalModalComponent, type NewGoalPayload } from './components/new-goal-modal.component';
 import { StepCardComponent } from './components/step-card.component';
-import type { GoalPhase, GoalStep } from './models/blueprint';
+import type { GoalStep, ReadinessGate } from './models/blueprint';
 import { GoalStoreService } from './services/goal-store.service';
 
-interface PhaseGroup {
-  phase: GoalPhase;
-  index: string;
-  title: string;
-  caption: string;
+interface GateDrawerItem extends ReadinessGate {
+  indexLabel: string;
+  done: boolean;
   steps: GoalStep[];
+  doneStepCount: number;
+  allFadeOnRepeat: boolean;
 }
-
-const PHASE_META: { phase: GoalPhase; index: string; title: string; caption: string }[] = [
-  { phase: 'before', index: '01', title: 'Before you go', caption: 'Calm defaults, zero rabbit holes' },
-  { phase: 'dry_run', index: '02', title: 'Zero-stakes rehearsal', caption: 'Practice when failing costs nothing' },
-  { phase: 'execute', index: '03', title: 'Run the outing', caption: 'Simple rhythm, stop on a good note' },
-];
 
 @Component({
   selector: 'app-root',
@@ -39,12 +33,65 @@ export class App {
   readonly mobileFearOpen = signal(false);
   readonly newGoalOpen = signal(false);
 
-  readonly phases = computed<PhaseGroup[]>(() => {
-    const allSteps = this.store.activeGoal().steps;
-    return PHASE_META.map((meta) => ({
-      ...meta,
-      steps: allSteps.filter((s) => s.phase === meta.phase),
-    })).filter((g) => g.steps.length > 0);
+  /** Zoomed-out default: all drawers closed so the entire goal fits on one screen */
+  readonly openDrawerIds = signal<Set<string>>(new Set());
+  readonly safetyDrawerOpen = signal(false);
+
+  readonly gateDrawers = computed<GateDrawerItem[]>(() => {
+    const goal = this.store.activeGoal();
+    const completed = new Set(this.store.state().completedStepIds);
+    return goal.gates.map((gate, i) => {
+      const steps = goal.steps.filter((s) => s.gateId === gate.id);
+      const doneStepCount = steps.filter((s) => completed.has(s.id)).length;
+      const done = steps.length > 0 ? doneStepCount === steps.length : completed.size > 0;
+      const allFadeOnRepeat = steps.length > 0 && steps.every((s) => !!s.fadesOnRepeat);
+      return {
+        ...gate,
+        indexLabel: String(i + 1).padStart(2, '0'),
+        done,
+        steps,
+        doneStepCount,
+        allFadeOnRepeat,
+      };
+    });
+  });
+
+  /** Steps that aren't tied to a pre-trip gate (dry runs & execution steps) */
+  readonly followThroughSteps = computed<GoalStep[]>(() => {
+    const gateIds = new Set(this.store.activeGoal().gates.map((g) => g.id));
+    return this.store.activeGoal().steps.filter((s) => !s.gateId || !gateIds.has(s.gateId));
+  });
+
+  readonly followThroughDoneCount = computed(() => {
+    const completed = new Set(this.store.state().completedStepIds);
+    return this.followThroughSteps().filter((s) => completed.has(s.id)).length;
+  });
+
+  readonly followThroughIndexLabel = computed(() =>
+    String(this.store.activeGoal().gates.length + 1).padStart(2, '0'),
+  );
+
+  readonly debriefIndexLabel = computed(() =>
+    String(
+      this.store.activeGoal().gates.length + (this.followThroughSteps().length > 0 ? 2 : 1),
+    ).padStart(2, '0'),
+  );
+
+  readonly totalBigPictureCount = computed(
+    () =>
+      this.store.activeGoal().gates.length +
+      (this.followThroughSteps().length > 0 ? 1 : 0) +
+      1,
+  );
+
+  readonly allDrawersExpanded = computed(() => {
+    const open = this.openDrawerIds();
+    const expected = [
+      ...this.gateDrawers().map((g) => g.id),
+      ...(this.followThroughSteps().length > 0 ? ['__follow_through__'] : []),
+      '__debrief__',
+    ];
+    return expected.length > 0 && expected.every((id) => open.has(id));
   });
 
   readonly promotedFears = computed(() =>
@@ -53,16 +100,50 @@ export class App {
       .filter((f) => (f.bucket === 'constraint' || f.bucket === 'contingency') && !!f.promotedAction),
   );
 
-  readonly openMobileFearCount = computed(
-    () =>
-      this.store
-        .mergedFears()
-        .filter((f) => f.bucket !== 'parked' && !f.resolved).length,
+  readonly openPromotedCount = computed(
+    () => this.promotedFears().filter((f) => !f.resolved).length,
   );
 
-  gateLabelFor(gateId?: string): string | undefined {
-    if (!gateId) return undefined;
-    return this.store.activeGoal().gates.find((g) => g.id === gateId)?.label;
+  readonly openMobileFearCount = computed(
+    () => this.store.mergedFears().filter((f) => f.bucket !== 'parked' && !f.resolved).length,
+  );
+
+  isDrawerOpen(id: string): boolean {
+    return this.openDrawerIds().has(id);
+  }
+
+  toggleDrawer(id: string): void {
+    const next = new Set(this.openDrawerIds());
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+      if (id === '__debrief__') {
+        this.store.flashMentor('reflect', 'Keep what worked. Drop the rest.', 3600);
+      }
+    }
+    this.openDrawerIds.set(next);
+  }
+
+  toggleAllDrawers(): void {
+    if (this.allDrawersExpanded()) {
+      this.openDrawerIds.set(new Set());
+      this.store.flashMentor('steady', 'Zoomed out. See the whole map.', 2800);
+    } else {
+      const ids = [
+        ...this.gateDrawers().map((g) => g.id),
+        ...(this.followThroughSteps().length > 0 ? ['__follow_through__'] : []),
+        '__debrief__',
+      ];
+      this.openDrawerIds.set(new Set(ids));
+    }
+  }
+
+  selectGoal(goalId: string): void {
+    this.store.selectGoal(goalId);
+    // Reset back to calm zoomed-out bird's-eye overview when switching goals
+    this.openDrawerIds.set(new Set());
+    this.safetyDrawerOpen.set(false);
   }
 
   isStepDone(stepId: string): boolean {
@@ -77,22 +158,16 @@ export class App {
     return this.store.state().selectedAlternatives[stepId];
   }
 
-  scrollToGate(linkedStepIds: string[]): void {
-    const first = linkedStepIds[0];
-    if (!first) return;
-    const el = document.getElementById(`step-${first}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
   onCreateGoal(payload: NewGoalPayload): void {
     this.store.createCustomGoal(payload);
+    this.openDrawerIds.set(new Set());
+    this.safetyDrawerOpen.set(false);
     this.newGoalOpen.set(false);
   }
 
   shortGoalLabel(title: string): string {
-    if (title.length <= 24) return title;
-    const words = title.split(' ');
-    return words.slice(0, 3).join(' ');
+    if (title.length <= 22) return title;
+    return title.split(' ').slice(0, 3).join(' ');
   }
 
   debriefValue(promptId: string): string {
