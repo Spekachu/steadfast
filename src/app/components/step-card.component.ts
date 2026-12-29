@@ -10,7 +10,7 @@ import type { GoalStep } from '../models/blueprint';
       [class]="cardClasses()"
       [attr.id]="'step-' + step().id"
     >
-      <!-- Bird's-eye single row (default closed inside a gate drawer) -->
+      <!-- Single-line step row -->
       <div class="flex items-start gap-2.5">
         <button
           type="button"
@@ -31,7 +31,7 @@ import type { GoalStep } from '../models/blueprint';
           type="button"
           class="flex min-w-0 flex-1 items-start justify-between gap-2 text-left"
           [attr.aria-expanded]="expanded()"
-          (click)="toggleExpand()"
+          (click)="expanded.set(!expanded())"
         >
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -50,7 +50,6 @@ import type { GoalStep } from '../models/blueprint';
               }
             </div>
 
-            <!-- Compact bird's-eye preview of the chosen default -->
             @if (!expanded()) {
               <p class="truncate text-[0.77rem] text-ink-soft">
                 {{ activeAlternative()?.label ?? step().defaultChoice.label }}
@@ -79,17 +78,17 @@ import type { GoalStep } from '../models/blueprint';
         </button>
       </div>
 
-      <!-- Expanded step details (summary + default decision + zoomable ELI5 rungs) -->
+      <!-- Expanded step -->
       @if (expanded()) {
         <div class="animate-panel-fade mt-3 space-y-3 border-t border-ink-strong/8 pt-3 sm:ml-7">
           <p class="text-[0.86rem] leading-relaxed text-ink-soft">{{ step().summary }}</p>
 
-          <!-- Default-first decision box (kills decision paralysis) -->
+          <!-- Default option -->
           <div class="rounded-lg border border-ink-strong/10 bg-surface-muted/85 px-3 py-2.5 space-y-2">
             <div class="flex flex-wrap items-start justify-between gap-2.5">
               <div class="min-w-[170px] flex-1 space-y-0.5">
                 <div class="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-faint">
-                  {{ activeAlternative() ? 'Your chosen swap' : 'Default · decided for you' }}
+                  {{ activeAlternative() ? 'Selected' : 'Default' }}
                 </div>
                 <div class="text-[0.86rem] font-medium text-ink-strong">
                   {{ activeAlternative()?.label ?? step().defaultChoice.label }}
@@ -97,11 +96,6 @@ import type { GoalStep } from '../models/blueprint';
                 <div class="text-[0.79rem] leading-snug text-ink-soft">
                   {{ activeAlternative()?.detail ?? step().defaultChoice.detail }}
                 </div>
-                @if (!activeAlternative()) {
-                  <div class="pt-0.5 text-[0.74rem] italic text-moss-ink">
-                    Why enough: {{ step().defaultChoice.goodEnoughReason }}
-                  </div>
-                }
               </div>
 
               <div class="flex shrink-0 items-center gap-1.5">
@@ -115,7 +109,7 @@ import type { GoalStep } from '../models/blueprint';
                   "
                   (click)="acceptDefault.emit()"
                 >
-                  {{ defaultAccepted() && !activeAlternative() ? 'Good enough ✓' : 'Use default' }}
+                  {{ defaultAccepted() && !activeAlternative() ? 'Using ✓' : 'Use' }}
                 </button>
                 @if (step().alternatives?.length) {
                   <button
@@ -150,13 +144,13 @@ import type { GoalStep } from '../models/blueprint';
             }
           </div>
 
-          <!-- ELI5 -> Pro zoomable drawer trigger -->
+          <!-- Fine-grained steps -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[0.8rem] font-medium text-cedar-ink transition hover:bg-cedar-soft"
               [attr.aria-expanded]="showRungs()"
-              (click)="toggleRungs()"
+              (click)="showRungs.set(!showRungs())"
             >
               <svg
                 viewBox="0 0 16 16"
@@ -170,19 +164,16 @@ import type { GoalStep } from '../models/blueprint';
               >
                 <path d="M6 3.5 10.5 8 6 12.5" />
               </svg>
-              <span>{{ showRungs() ? 'Hide fine-grained steps' : 'Wait, how? (ELI5 steps)' }}</span>
+              <span>{{ showRungs() ? 'Hide breakdown' : 'How to do it' }}</span>
             </button>
 
             <span class="font-mono text-[10px] text-ink-faint">
-              {{ doneRungCount() }}/{{ step().proRungs.length }} micro-steps
+              {{ doneRungCount() }}/{{ step().proRungs.length }}
             </span>
           </div>
 
           @if (showRungs()) {
-            <div class="animate-panel-fade rounded-lg border border-ink-strong/10 bg-[#fdfbf6] px-3 py-2.5 space-y-2">
-              <div class="font-mono text-[10px] uppercase tracking-[0.06em] text-ochre">
-                Explain like I’m five · execute like a pro
-              </div>
+            <div class="animate-panel-fade rounded-lg border border-ink-strong/10 bg-[#fdfbf6] px-3 py-2.5">
               <ul class="divide-y divide-ink-strong/6">
                 @for (rung of step().proRungs; track rung.id) {
                   <li class="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
@@ -194,7 +185,7 @@ import type { GoalStep } from '../models/blueprint';
                           ? 'border-moss bg-moss text-surface'
                           : 'border-ink-strong/22 bg-surface hover:border-moss'
                       "
-                      [attr.aria-label]="'Mark micro-step: ' + rung.action"
+                      [attr.aria-label]="'Mark step: ' + rung.action"
                       [attr.aria-pressed]="isRungDone(rung.id)"
                       (click)="toggleRung.emit(rung.id)"
                     >
@@ -237,7 +228,6 @@ export class StepCardComponent {
   readonly acceptDefault = output<void>();
   readonly selectAlt = output<string>();
   readonly toggleRung = output<string>();
-  readonly zoomOpened = output<void>();
 
   readonly expanded = signal(false);
   readonly showAlts = signal(false);
@@ -272,18 +262,6 @@ export class StepCardComponent {
 
   isRungDone(id: string): boolean {
     return this.completedRungIds().includes(id);
-  }
-
-  toggleExpand(): void {
-    const next = !this.expanded();
-    this.expanded.set(next);
-    if (next) this.zoomOpened.emit();
-  }
-
-  toggleRungs(): void {
-    const next = !this.showRungs();
-    this.showRungs.set(next);
-    if (next) this.zoomOpened.emit();
   }
 
   chooseAlt(altId: string): void {

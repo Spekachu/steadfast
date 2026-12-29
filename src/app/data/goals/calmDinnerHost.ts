@@ -9,13 +9,6 @@ export const CALM_DINNER_HOST: GoalBlueprint = {
   commitmentWindow: '1 evening (2 hrs prep)',
   outcomeLine: 'Food served warm, kitchen mostly calm, guests lingering past dessert.',
   icon: 'utensils',
-  postureGlances: {
-    steady: 'Simple food, warm room. Enough.',
-    lean_in: 'One pot takes the clock away.',
-    listening: 'Nobody came to inspect baseboards.',
-    nod: 'Table is set. Put your shoulders down.',
-    reflect: 'Repeat the dish that gave you peace.',
-  },
   gates: [
     { id: 'menu', label: 'Menu', shortRule: '1 forgiven main + 1 store-bought side' },
     { id: 'diet', label: 'Allergies', shortRule: 'Quick check sent 3 days out' },
@@ -29,7 +22,6 @@ export const CALM_DINNER_HOST: GoalBlueprint = {
       title: 'Lock in a forgiving one-pot main',
       summary: 'Pick something that gets *better* when it sits for 20 minutes while people talk.',
       gateId: 'menu',
-      mentorCue: 'Ban last-minute frying.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'Simmered lentil curry or baked pasta + crusty bakery bread + bagged salad',
@@ -67,7 +59,6 @@ export const CALM_DINNER_HOST: GoalBlueprint = {
       title: 'Send one tiny dietary check',
       summary: 'Avoid guessing or awkward dinner-table surprises.',
       gateId: 'diet',
-      mentorCue: 'Ask early in one sentence.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'One text: "Excited for Friday — any allergies or things you skip?"',
@@ -88,7 +79,6 @@ export const CALM_DINNER_HOST: GoalBlueprint = {
       title: 'Set the stage 30 minutes before doors',
       summary: 'Give yourself a real buffer to change shirts, wash your hands, and exhale.',
       gateId: 'prep',
-      mentorCue: 'Be done before the doorbell rings.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'Table set, sink empty, dishwasher emptied, snacks out by T-30 min',
@@ -114,7 +104,6 @@ export const CALM_DINNER_HOST: GoalBlueprint = {
       title: 'Switch off overhead lights and press play',
       summary: 'Atmosphere does 70% of the work of making an ordinary room feel magical.',
       gateId: 'vibe',
-      mentorCue: 'Lamps on, overheads off.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'Two warm lamps + one low instrumental playlist + bathroom towel swap',

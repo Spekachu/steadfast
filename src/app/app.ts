@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FearParkingLotComponent } from './components/fear-parking-lot.component';
-import { MentorGlanceComponent } from './components/mentor-glance.component';
 import { NewGoalModalComponent, type NewGoalPayload } from './components/new-goal-modal.component';
 import { StepCardComponent } from './components/step-card.component';
 import type { GoalStep, ReadinessGate } from './models/blueprint';
@@ -18,13 +17,7 @@ interface GateDrawerItem extends ReadinessGate {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    FormsModule,
-    MentorGlanceComponent,
-    StepCardComponent,
-    FearParkingLotComponent,
-    NewGoalModalComponent,
-  ],
+  imports: [FormsModule, StepCardComponent, FearParkingLotComponent, NewGoalModalComponent],
   templateUrl: './app.html',
 })
 export class App {
@@ -56,7 +49,6 @@ export class App {
     });
   });
 
-  /** Steps that aren't tied to a pre-trip gate (dry runs & execution steps) */
   readonly followThroughSteps = computed<GoalStep[]>(() => {
     const gateIds = new Set(this.store.activeGoal().gates.map((g) => g.id));
     return this.store.activeGoal().steps.filter((s) => !s.gateId || !gateIds.has(s.gateId));
@@ -77,7 +69,7 @@ export class App {
     ).padStart(2, '0'),
   );
 
-  readonly totalBigPictureCount = computed(
+  readonly totalPartsCount = computed(
     () =>
       this.store.activeGoal().gates.length +
       (this.followThroughSteps().length > 0 ? 1 : 0) +
@@ -118,9 +110,6 @@ export class App {
       next.delete(id);
     } else {
       next.add(id);
-      if (id === '__debrief__') {
-        this.store.flashMentor('reflect', 'Keep what worked. Drop the rest.', 3600);
-      }
     }
     this.openDrawerIds.set(next);
   }
@@ -128,7 +117,6 @@ export class App {
   toggleAllDrawers(): void {
     if (this.allDrawersExpanded()) {
       this.openDrawerIds.set(new Set());
-      this.store.flashMentor('steady', 'Zoomed out. See the whole map.', 2800);
     } else {
       const ids = [
         ...this.gateDrawers().map((g) => g.id),
@@ -141,7 +129,6 @@ export class App {
 
   selectGoal(goalId: string): void {
     this.store.selectGoal(goalId);
-    // Reset back to calm zoomed-out bird's-eye overview when switching goals
     this.openDrawerIds.set(new Set());
     this.safetyDrawerOpen.set(false);
   }
@@ -176,6 +163,5 @@ export class App {
 
   onDebriefInput(promptId: string, value: string): void {
     this.store.updateDebriefDraft(promptId, value);
-    this.store.flashMentor('reflect', 'Keep what worked. Drop the rest.', 3200);
   }
 }

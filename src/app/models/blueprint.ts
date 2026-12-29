@@ -2,8 +2,6 @@ export type GoalPhase = 'before' | 'dry_run' | 'execute' | 'after';
 
 export type FearBucket = 'constraint' | 'contingency' | 'parked';
 
-export type MentorPosture = 'steady' | 'lean_in' | 'listening' | 'nod' | 'reflect';
-
 export interface StepDefault {
   label: string;
   detail: string;
@@ -29,13 +27,11 @@ export interface GoalStep {
   summary: string;
   defaultChoice: StepDefault;
   alternatives?: StepAlternative[];
-  /** ELI5 -> pro zoomable physical instructions */
+  /** Zoomable physical instructions shown on demand */
   proRungs: MicroRung[];
   /** Optional readiness gate this step satisfies */
   gateId?: string;
-  /** Quiet 2-6 word glance shown on the mentor beside the step */
-  mentorCue: string;
-  /** If true, collapses to a calm 1-liner after the user completes at least one run */
+  /** If true, marks as familiar after completing at least one run */
   fadesOnRepeat?: boolean;
 }
 
@@ -68,14 +64,11 @@ export interface GoalBlueprint {
   domainLabel: string;
   commitmentWindow: string;
   outcomeLine: string;
-  /** Simple icon identifier mapped in UI so blueprints remain pure JSON-serializable data */
   icon: 'pine' | 'utensils' | 'wrench' | 'compass';
   gates: ReadinessGate[];
   steps: GoalStep[];
   presetFears: Omit<FearItem, 'resolved' | 'isPreset'>[];
   debriefPrompts: DebriefPrompt[];
-  /** Optional mentor glances tuned to the domain */
-  postureGlances?: Partial<Record<MentorPosture, string>>;
 }
 
 export interface CompletedRun {
@@ -89,12 +82,10 @@ export interface GoalState {
   completedRungIds: string[];
   acceptedDefaultStepIds: string[];
   selectedAlternatives: Record<string, string>;
-  /** Custom user fears + override states for presets */
   fears: FearItem[];
   dismissedPresetFearIds: string[];
   debriefDraft: Record<string, string>;
   runsCompleted: number;
   runLog: CompletedRun[];
-  /** Manual preview toggle so a first-time visitor can test Run #2 fading wheels */
   previewRepeatMode: boolean;
 }

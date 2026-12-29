@@ -9,38 +9,32 @@ import { FEAR_BUCKET_META } from '../utils/fearSorter';
   imports: [FormsModule],
   template: `
     <div class="flex flex-col gap-4">
-      <div class="space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-serif text-[1.18rem] font-medium tracking-[-0.015em] text-ink-strong">
-            Fear Parking Lot
-          </h2>
-          <span class="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-ink-soft">
-            {{ openCount() }} open
-          </span>
-        </div>
-        <p class="text-[0.8rem] leading-snug text-ink-soft">
-          Dump unrelated worries here so they stop hijacking the step you’re on.
-        </p>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-serif text-[1.12rem] font-medium tracking-[-0.015em] text-ink-strong">
+          Worries
+        </h2>
+        <span class="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-ink-soft">
+          {{ openCount() }} open
+        </span>
       </div>
 
       <form class="flex flex-col gap-2" (ngSubmit)="submit()">
-        <label class="sr-only" for="fear-draft-input">What fear or blocker just popped up?</label>
+        <label class="sr-only" for="fear-draft-input">Add a worry or blocker</label>
         <textarea
           id="fear-draft-input"
           name="fearDraft"
           [(ngModel)]="draft"
-          placeholder="What worry or blocker just popped up?"
+          placeholder="Something blocking you?"
           rows="2"
           class="w-full resize-y rounded-xl border border-ink-strong/18 bg-[#fdfbf6] px-3 py-2 text-[0.84rem] leading-snug text-ink-strong placeholder:text-ink-faint focus:border-cedar"
         ></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[0.72rem] text-ink-faint">Auto-sorted · editable in 1 tap</span>
+        <div class="flex items-center justify-end gap-2">
           <button
             type="submit"
             [disabled]="!draft.trim()"
-            class="rounded-full border border-cedar-ink bg-ink-strong px-3 py-1.5 text-[0.78rem] font-medium text-surface transition hover:bg-cedar-ink disabled:cursor-not-allowed disabled:opacity-40"
+            class="rounded-full border border-cedar-ink bg-ink-strong px-3 py-1 text-[0.76rem] font-medium text-surface transition hover:bg-cedar-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Park it
+            Park
           </button>
         </div>
       </form>

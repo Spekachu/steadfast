@@ -9,13 +9,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
   commitmentWindow: '1 morning (2–3 hrs)',
   outcomeLine: 'Both home warm, fed, and already talking about next time.',
   icon: 'pine',
-  postureGlances: {
-    steady: 'Start small. Own every call.',
-    lean_in: 'One strap, one pocket, no rush.',
-    listening: 'Fear parked. Eyes on the trail.',
-    nod: 'Good enough for Saturday. Go.',
-    reflect: 'Next time, this part is yours.',
-  },
   gates: [
     { id: 'route', label: 'Route', shortRule: 'Marked loop, ≤ 3 km, easy bailout' },
     { id: 'weather', label: 'Weather', shortRule: 'No storms, steady temp, dry wind' },
@@ -30,7 +23,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       title: 'Pick one forgiving loop',
       summary: 'Choose a trail you can easily cut short without turning it into a rescue mission.',
       gateId: 'route',
-      mentorCue: 'Pick close and easy to bail.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'A marked 2.5–3 km loop within 30 min of home',
@@ -73,7 +65,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       title: 'Run a 60-second weather go/no-go',
       summary: 'Check the forecast for the trailhead elevation, not your living room window.',
       gateId: 'weather',
-      mentorCue: 'Check wind, rain, and sunset.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'Morning window: dry, light wind, > 8°C (reschedule if thunder)',
@@ -111,7 +102,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       title: 'Pack two calm, simple bags',
       summary: 'Use what you already own. No specialty shopping allowed for run #1.',
       gateId: 'kit',
-      mentorCue: 'Use what is in your kitchen.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'Two kitchen water bottles (2 L total), snacks, shells, mini first-aid',
@@ -164,7 +154,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       title: 'Set the invisible safety net',
       summary: 'Two minutes on Wi-Fi so nobody at home (or in your head) has to wonder.',
       gateId: 'safety',
-      mentorCue: 'Leave a breadcrumb before leaving.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'Download offline trail map + text partner lot name and return time',
@@ -195,7 +184,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       title: 'Give him one small piece of ownership',
       summary: 'Kids walk twice as cheerfully when they have a real role, not just marching orders.',
       gateId: 'kid',
-      mentorCue: 'Make him a partner, not cargo.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'He picks the "trail treasure" snack + carries the tiny whistle/compass',
@@ -232,7 +220,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       phase: 'dry_run',
       title: 'Evening living-room pack check',
       summary: 'Put both packed bags by the front door the night before so morning has zero scrambling.',
-      mentorCue: 'Rehearse when stakes are zero.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: '2-minute doorway dress rehearsal after dinner',
@@ -257,7 +244,6 @@ export const WOODS_WITH_SON: GoalBlueprint = {
       phase: 'execute',
       title: 'Walk slow, stop early, call it a win',
       summary: 'The real measure of run #1 is not miles — it is ending while there is still gas in the tank.',
-      mentorCue: 'End on a good note.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'First water/snack break at 20 minutes — even if nobody asked yet',

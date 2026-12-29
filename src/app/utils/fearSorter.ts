@@ -6,26 +6,22 @@ export const FEAR_BUCKET_META: Record<
     label: string;
     shortLabel: string;
     description: string;
-    mentorCue: string;
   }
 > = {
   constraint: {
-    label: 'Real constraint',
-    shortLabel: 'Constraint',
-    description: 'Safety, timing, or a real blocker — becomes one small concrete check.',
-    mentorCue: 'Worth handling. One small check.',
+    label: 'Needs a check',
+    shortLabel: 'Check',
+    description: 'Safety, timing, or a real blocker — becomes one small check.',
   },
   contingency: {
-    label: 'Small contingency',
+    label: 'Backup',
     shortLabel: 'Backup',
-    description: 'Manageable discomfort — stash a tiny backup and move on.',
-    mentorCue: 'Pack a small backup. Move on.',
+    description: 'Manageable discomfort — stash a small backup and move on.',
   },
   parked: {
-    label: 'Parked loop',
+    label: 'Parked',
     shortLabel: 'Parked',
-    description: 'Perfectionism or a future problem — doesn’t block this run.',
-    mentorCue: 'Parked safely. Not today.',
+    description: 'Not needed for this run.',
   },
 };
 

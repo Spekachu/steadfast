@@ -9,13 +9,6 @@ export const FIRST_BIKE_REPAIR: GoalBlueprint = {
   commitmentWindow: '30 min on the porch',
   outcomeLine: 'Wheel back on, tire firm overnight, real quiet confidence.',
   icon: 'wrench',
-  postureGlances: {
-    steady: 'Slow hands beat strong hands.',
-    lean_in: 'Snap a photo before loosening.',
-    listening: 'You cannot ruin a spare tube.',
-    nod: 'Firm pressure. You own this now.',
-    reflect: 'Carry one spare tube on rides.',
-  },
   gates: [
     { id: 'tools', label: 'Tools Out', shortRule: '2 levers, pump, patch kit or tube' },
     { id: 'leak', label: 'Leak Found', shortRule: 'Exact hole circled + tire checked inside' },
@@ -29,7 +22,6 @@ export const FIRST_BIKE_REPAIR: GoalBlueprint = {
       title: 'Lay everything on one towel first',
       summary: 'Working on a bright towel keeps small valve caps and sandpaper from vanishing.',
       gateId: 'tools',
-      mentorCue: 'One towel, zero hunting.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: '2 plastic tire levers + patch kit (or €7 spare tube) + floor pump',
@@ -62,7 +54,6 @@ export const FIRST_BIKE_REPAIR: GoalBlueprint = {
       title: 'Find the hole — and what caused it',
       summary: 'A new tube or patch dies in 5 minutes if the tiny thorn is still hiding in the tire.',
       gateId: 'leak',
-      mentorCue: 'Check the tire before patching.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'Lightly inflate tube + hold near a bowl of soapy water for bubbles',
@@ -88,7 +79,6 @@ export const FIRST_BIKE_REPAIR: GoalBlueprint = {
       title: 'Buff, wait for haze, press, and reseat',
       summary: 'Patience for 90 seconds while glue turns matte is the whole secret to a permanent patch.',
       gateId: 'seat',
-      mentorCue: 'Wait until glue looks matte.',
       fadesOnRepeat: false,
       defaultChoice: {
         label: 'Sand 10 strokes → thin glue → wait 2 min → press patch 60 sec',
@@ -114,7 +104,6 @@ export const FIRST_BIKE_REPAIR: GoalBlueprint = {
       title: 'Pump to sidewall range and let it rest',
       summary: 'Give the tire a quick thumb-squeeze check two hours later before trusting it on the road.',
       gateId: 'hold',
-      mentorCue: 'Test on the porch, not mid-commute.',
       fadesOnRepeat: true,
       defaultChoice: {
         label: 'Inflate to the middle of the sidewall PSI/bar range and re-squeeze tonight',
