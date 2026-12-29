@@ -1,0 +1,373 @@
+<div class="flex min-h-screen flex-col">
+  <!-- Sticky top bar -->
+  <header class="sticky top-0 z-30 border-b border-ink-strong/10 bg-canvas/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <img src="favicon.svg" alt="" class="h-7 w-7 rounded-lg" />
+        <span class="font-serif text-[1.18rem] font-medium tracking-[-0.02em] text-ink-strong">
+          Steadfast
+        </span>
+        <span class="hidden border-l border-ink-strong/18 pl-2.5 text-[0.76rem] text-ink-faint md:inline">
+          Quiet field guide for first-time goals
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <nav
+          class="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-ink-strong/10 bg-surface-muted p-0.5"
+          aria-label="Goal blueprints"
+        >
+          @for (g of store.allGoals(); track g.id) {
+            <button
+              type="button"
+              class="whitespace-nowrap rounded-full border px-3 py-1 text-[0.78rem] font-medium transition"
+              [class]="
+                g.id === store.activeGoal().id
+                  ? 'border-ink-strong/10 bg-surface text-ink-strong shadow-[var(--shadow-paper-xs)]'
+                  : 'border-transparent bg-transparent text-ink-soft hover:bg-white/50 hover:text-ink-strong'
+              "
+              (click)="store.selectGoal(g.id)"
+            >
+              {{ shortGoalLabel(g.title) }}
+            </button>
+          }
+          <button
+            type="button"
+            class="whitespace-nowrap rounded-full px-2.5 py-1 text-[0.78rem] font-medium text-moss transition hover:bg-moss-soft"
+            (click)="newGoalOpen.set(true)"
+          >
+            + New
+          </button>
+        </nav>
+
+        <button
+          type="button"
+          class="rounded-full border px-2.5 py-1 font-mono text-[11px] transition"
+          [class]="
+            store.isRepeatMode()
+              ? 'border-moss-border bg-moss-soft text-moss-ink'
+              : 'border-ink-strong/12 bg-surface text-ink-soft hover:border-ink-strong/22 hover:text-ink-strong'
+          "
+          [title]="
+            store.isRepeatMode()
+              ? 'Familiar steps tucked away — click to restore full first-time guide'
+              : 'Preview Run #2 (fading training wheels)'
+          "
+          (click)="store.togglePreviewRepeatMode()"
+        >
+          Run #{{ store.displayRunNumber() }} · {{ store.isRepeatMode() ? 'Light' : 'Full' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main workspace -->
+  <main class="mx-auto grid w-full max-w-[1120px] grid-cols-1 items-start gap-7 px-4 pb-24 pt-7 sm:px-6 lg:grid-cols-[minmax(0,1fr)_336px] lg:gap-9 lg:pb-16 lg:pt-9">
+    <!-- Left column: calm path -->
+    <div class="min-w-0 space-y-5">
+      <!-- Goal header -->
+      <section class="space-y-2 pb-0.5">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-ink-faint">
+          <span>{{ store.activeGoal().domainLabel }}</span>
+          <span class="opacity-45">·</span>
+          <span>{{ store.activeGoal().commitmentWindow }}</span>
+        </div>
+        <h1 class="font-serif text-[clamp(1.85rem,3.6vw,2.55rem)] font-medium leading-[1.1] tracking-[-0.025em] text-ink-strong">
+          {{ store.activeGoal().title }}
+        </h1>
+        <p class="max-w-[62ch] text-[0.98rem] leading-relaxed text-ink-soft">
+          {{ store.activeGoal().subtitle }}
+        </p>
+      </section>
+
+      <!-- Silent body-language mentor strip -->
+      <app-mentor-glance
+        [posture]="store.effectivePosture()"
+        [cue]="store.mentorGlanceLine()"
+      />
+
+      <!-- Hard Go / No-Go readiness spine -->
+      <section
+        class="rounded-2xl border px-4 py-3.5 transition-colors duration-300"
+        [class]="
+          store.allGatesReady()
+            ? 'border-moss-border bg-moss-soft shadow-[var(--shadow-paper-xs)]'
+            : 'border-ink-strong/10 bg-surface shadow-[var(--shadow-paper-xs)]'
+        "
+        aria-label="Go or no-go readiness gates"
+      >
+        <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            class="font-mono text-[10px] uppercase tracking-[0.07em]"
+            [class]="store.allGatesReady() ? 'text-moss-ink' : 'text-ink-soft'"
+          >
+            Go / No-Go Spine — when to stop researching
+          </h2>
+          <span class="font-mono text-[11px] text-ink-soft">
+            {{ store.readyGateCount() }}/{{ store.gateStatuses().length }} gates green
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+          @for (gate of store.gateStatuses(); track gate.id) {
+            <button
+              type="button"
+              class="flex flex-col gap-0.5 rounded-lg border px-2.5 py-2 text-left transition"
+              [class]="
+                gate.done
+                  ? 'border-moss-border bg-surface text-moss-ink'
+                  : 'border-ink-strong/10 bg-surface-muted text-ink-soft hover:border-ink-strong/20 hover:text-ink-strong'
+              "
+              (click)="scrollToGate(gate.linkedStepIds)"
+            >
+              <div class="flex items-center gap-1.5 text-[0.78rem] font-medium">
+                <span
+                  class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border text-[9px]"
+                  [class]="
+                    gate.done
+                      ? 'border-moss bg-moss text-surface'
+                      : 'border-ink-strong/25 bg-surface'
+                  "
+                >
+                  @if (gate.done) {
+                    ✓
+                  }
+                </span>
+                <span class="truncate">{{ gate.label }}</span>
+              </div>
+              <span class="line-clamp-1 text-[0.68rem] opacity-80">{{ gate.shortRule }}</span>
+            </button>
+          }
+        </div>
+
+        @if (store.allGatesReady()) {
+          <div class="mt-3 flex items-center gap-2 border-t border-moss-border/70 pt-2.5 text-[0.88rem] font-medium text-moss-ink">
+            <span>You’re ready enough for a calm, pro-grade run. Everything else is optional polish.</span>
+          </div>
+        } @else if (store.unresolvedConstraints().length > 0 && store.readyGateCount() === store.gateStatuses().length) {
+          <div class="mt-3 rounded-lg border border-cedar-border bg-cedar-soft px-3 py-2 text-[0.8rem] text-cedar-ink">
+            All main gates are green — clear {{ store.unresolvedConstraints().length }} open
+            constraint{{ store.unresolvedConstraints().length === 1 ? '' : 's' }} in the Fear Parking Lot before heading out.
+          </div>
+        }
+      </section>
+
+      <!-- Active constraints & backups promoted from the Fear Parking Lot -->
+      @if (promotedFears().length > 0) {
+        <section class="rounded-2xl border border-cedar-border bg-cedar-soft/75 px-4 py-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-mono text-[10px] uppercase tracking-[0.06em] text-cedar-ink">
+              Safety & backup checks from your Fear Parking Lot
+            </h2>
+            <span class="font-mono text-[10px] text-cedar-ink/80">
+              {{ promotedFears().length }} note{{ promotedFears().length === 1 ? '' : 's' }}
+            </span>
+          </div>
+          <ul class="space-y-1.5">
+            @for (pf of promotedFears(); track pf.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex w-full items-start gap-2.5 rounded-lg px-1 py-0.5 text-left text-[0.83rem] transition hover:bg-white/40"
+                  (click)="store.toggleFearResolved(pf.id)"
+                >
+                  <span
+                    class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px]"
+                    [class]="
+                      pf.resolved
+                        ? 'border-moss bg-moss text-surface'
+                        : 'border-cedar-ink/45 bg-surface text-transparent'
+                    "
+                  >
+                    ✓
+                  </span>
+                  <span [class]="pf.resolved ? 'line-through text-ink-soft' : 'text-ink-strong'">
+                    {{ pf.promotedAction }}
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Chronological phase sections -->
+      @for (group of phases(); track group.phase) {
+        <section class="space-y-3 pt-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-strong/10 pb-1.5">
+            <div class="flex items-baseline gap-2">
+              <span class="font-mono text-[0.72rem] text-ink-faint">{{ group.index }}</span>
+              <h2 class="font-serif text-[1.28rem] font-medium tracking-[-0.015em] text-ink-strong">
+                {{ group.title }}
+              </h2>
+            </div>
+            <span class="text-[0.78rem] text-ink-faint">{{ group.caption }}</span>
+          </div>
+
+          <div class="space-y-3">
+            @for (step of group.steps; track step.id) {
+              <app-step-card
+                [step]="step"
+                [gateLabel]="gateLabelFor(step.gateId)"
+                [completed]="isStepDone(step.id)"
+                [defaultAccepted]="isDefaultAccepted(step.id)"
+                [selectedAltId]="selectedAlt(step.id)"
+                [completedRungIds]="store.state().completedRungIds"
+                [faded]="store.isRepeatMode() && !!step.fadesOnRepeat"
+                (toggleStep)="store.toggleStep(step.id, step.mentorCue)"
+                (acceptDefault)="store.acceptDefault(step.id)"
+                (selectAlt)="store.selectAlternative(step.id, $event)"
+                (toggleRung)="store.toggleRung($event)"
+                (zoomOpened)="store.flashMentor('lean_in', step.mentorCue, 4200)"
+              />
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Phase 04: After-action debrief & fading training wheels -->
+      <section class="space-y-3 pt-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-strong/10 pb-1.5">
+          <div class="flex items-baseline gap-2">
+            <span class="font-mono text-[0.72rem] text-ink-faint">04</span>
+            <h2 class="font-serif text-[1.28rem] font-medium tracking-[-0.015em] text-ink-strong">
+              After-action reflection
+            </h2>
+          </div>
+          <span class="text-[0.78rem] text-ink-faint">Turns Run #1 into instinct</span>
+        </div>
+
+        <div class="rounded-2xl border border-ink-strong/10 bg-surface p-5 shadow-[var(--shadow-paper-xs)] space-y-4">
+          <p class="text-[0.88rem] text-ink-soft">
+            Target outcome: <span class="font-medium text-ink-strong">{{ store.activeGoal().outcomeLine }}</span>
+          </p>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            @for (prompt of store.activeGoal().debriefPrompts; track prompt.id) {
+              <label class="flex flex-col gap-1.5">
+                <span class="text-[0.82rem] font-medium text-ink-strong">{{ prompt.question }}</span>
+                <textarea
+                  rows="2"
+                  [placeholder]="prompt.placeholder"
+                  [ngModel]="debriefValue(prompt.id)"
+                  (ngModelChange)="onDebriefInput(prompt.id, $event)"
+                  class="w-full resize-y rounded-lg border border-ink-strong/14 bg-[#fdfbf6] px-3 py-2 text-[0.85rem] leading-snug text-ink-strong placeholder:text-ink-faint focus:border-moss"
+                ></textarea>
+              </label>
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-[0.78rem] text-ink-faint">
+              Logging a run resets checkboxes and quietly fades familiar steps for next time.
+            </span>
+            <button
+              type="button"
+              class="rounded-full border border-moss bg-moss px-4 py-2 text-[0.84rem] font-medium text-surface transition hover:bg-moss-ink"
+              (click)="store.completeRun()"
+            >
+              Complete Run #{{ store.state().runsCompleted + 1 }}
+            </button>
+          </div>
+
+          @if (store.state().runLog.length > 0) {
+            <div class="space-y-2 border-t border-ink-strong/10 pt-3">
+              <h3 class="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-faint">
+                Completed runs
+              </h3>
+              @for (entry of store.state().runLog; track entry.runNumber) {
+                <div class="rounded-lg bg-surface-muted px-3 py-2 text-[0.8rem] text-ink-soft">
+                  <span class="font-mono font-medium text-ink-strong">Run #{{ entry.runNumber }}</span>
+                  <span class="mx-1.5 opacity-45">·</span>
+                  <span>{{ entry.completedAt }}</span>
+                  @if (entry.notes['tweak']) {
+                    <p class="mt-0.5 text-ink">Next tweak: “{{ entry.notes['tweak'] }}”</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Right sticky rail: Fear Parking Lot (desktop) -->
+    <aside class="hidden lg:sticky lg:top-[4.5rem] lg:block" aria-label="Fear Parking Lot">
+      <div class="calm-scroll max-h-[calc(100vh-5.75rem)] overflow-y-auto rounded-2xl border border-ink-strong/10 bg-surface p-4 shadow-[var(--shadow-paper-sm)]">
+        <app-fear-parking-lot
+          [fears]="store.mergedFears()"
+          (addFear)="store.addFear($event)"
+          (moveBucket)="store.updateFearBucket($event.id, $event.bucket)"
+          (toggleResolved)="store.toggleFearResolved($event)"
+          (remove)="store.removeFear($event)"
+        />
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Floating Fear Parking Lot button -->
+  <button
+    type="button"
+    class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full border border-cedar-ink bg-ink-strong px-4 py-2.5 text-[0.84rem] font-medium text-surface shadow-[var(--shadow-paper-md)] lg:hidden"
+    (click)="mobileFearOpen.set(true)"
+  >
+    <span>Fear Parking Lot</span>
+    @if (openMobileFearCount() > 0) {
+      <span class="rounded-full bg-cedar px-2 py-0.5 font-mono text-[10px] text-surface">
+        {{ openMobileFearCount() }}
+      </span>
+    }
+  </button>
+
+  <!-- Mobile Fear Parking Lot drawer -->
+  @if (mobileFearOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-end bg-ink-strong/35 backdrop-blur-[3px] lg:hidden"
+      (click)="mobileFearOpen.set(false)"
+    >
+      <div
+        class="animate-panel-fade max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border border-ink-strong/12 bg-surface px-4 pb-8 pt-4 shadow-[var(--shadow-paper-md)]"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="mb-2 flex justify-end">
+          <button
+            type="button"
+            class="rounded-lg px-2 py-1 text-sm text-ink-soft hover:bg-surface-muted"
+            (click)="mobileFearOpen.set(false)"
+          >
+            Done
+          </button>
+        </div>
+        <app-fear-parking-lot
+          [fears]="store.mergedFears()"
+          (addFear)="store.addFear($event)"
+          (moveBucket)="store.updateFearBucket($event.id, $event.bucket)"
+          (toggleResolved)="store.toggleFearResolved($event)"
+          (remove)="store.removeFear($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <!-- Custom goal modal -->
+  @if (newGoalOpen()) {
+    <app-new-goal-modal
+      (close)="newGoalOpen.set(false)"
+      (create)="onCreateGoal($event)"
+    />
+  }
+
+  <!-- Quiet footer -->
+  <footer class="mx-auto mt-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 border-t border-ink-strong/10 px-4 py-5 text-[0.78rem] text-ink-faint sm:px-6">
+    <span>Steadfast · local-only prototype · no accounts, no chat wall, no streaks</span>
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="underline decoration-ink-strong/20 underline-offset-2 transition hover:text-ink-strong"
+        (click)="store.resetGoalProgress()"
+      >
+        Reset current goal
+      </button>
+    </div>
+  </footer>
+</div>
