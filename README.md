@@ -1,26 +1,24 @@
 # Steadfast
 
-A calm, default-first decision mentor prototype for real-world first-time goals — built with **Angular 22**, **TypeScript**, and **Tailwind CSS v4**.
+A calm, progressive-disclosure planner prototype for first-time real-world goals — built with **Angular 22**, **TypeScript**, and **Tailwind CSS v4**.
 
 Live preview: https://spekachu.github.io/steadfast/
 
-## Core UX Primitives
+## What It Does
 
-- **Default-First Decisions:** Every micro-choice comes pre-filled with a sensible *good enough* default and an optional `Swap` escape hatch — no blank research rabbit holes.
-- **Zoomable Steps (ELI5 → Pro):** Each step sits collapsed to one clear sentence; tap **Wait, how? (zoom in)** to reveal exact physical micro-rungs and why each matters.
-- **Fear Parking Lot:** Dump unrelated worries out of your head into three calm buckets — **Real constraint**, **Small contingency**, or **Parked loop** (hidden by default so perfectionism doesn't hijack today).
-- **Hard Go / No-Go Spine:** 4–5 clear readiness gates that explicitly tell you when to stop researching.
-- **Silent Body-Language Mentor:** No chatbot, no bubbles, no typing dots — a minimalist posture silhouette responds quietly when you zoom in, park a fear, hit all gates, or reflect.
-- **Fading Training Wheels:** Completing a run (or toggling `Run #2 · Light`) tucks familiar steps away so the UI steps back as you gain confidence.
+- **Bird's-Eye Overview First:** Opens on just the goal title, time requirement, and a unified numbered drawer stack (`01`–`N` readiness gates, `Do it`, and `Notes & next run`), all collapsed so the entire goal fits on one screen.
+- **Layered Detail on Demand:** Open a gate to see compact step rows, expand a step for its summary and pre-filled **Default** (with optional **Swap** alternatives), and tap **How to do it** for the physical micro-step checklist.
+- **Worries Panel:** Capture unrelated blockers on the sticky desktop rail (or mobile drawer) and sort them into **Needs a check**, **Backup**, or **Parked** (hidden by default so perfectionism stays out of the way). Actionable items surface under **Extra checks**.
+- **Repeat-Run Simplicity:** Logging a run (or toggling `Run #2 · Light`) marks familiar steps as `Familiar` and tracks past notes locally in `localStorage`.
 
 ## Architecture
 
-Everything is driven by the generic `GoalBlueprint` schema (`src/app/models/blueprint.ts`):
+All goals use the generic `GoalBlueprint` schema (`src/app/models/blueprint.ts`) with signal-based state (`src/app/services/goal-store.service.ts`):
 
 - `src/app/data/goals/woodsWithSon.ts` — *First Woods Outing with Your Son*
 - `src/app/data/goals/calmDinnerHost.ts` — *Host a Calm Dinner for Friends*
 - `src/app/data/goals/firstBikeRepair.ts` — *Patch Your Own Bike Tire*
-- Plus an in-app **+ New** modal to draft custom blueprints stored locally in `localStorage`.
+- Plus an in-app **+ New** modal (`src/app/components/new-goal-modal.component.ts`) to draft custom blueprints saved locally.
 
 ## Development
 
